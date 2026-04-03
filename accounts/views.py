@@ -22,7 +22,6 @@ class RegisterView(APIView):
         if serializer.is_valid():
             # 1. Save user but keep them inactive
             user = serializer.save()
-            user.is_active = False 
             
             # 2. Generate and save OTP
             otp_code = str(random.randint(100000, 999999))
@@ -51,32 +50,40 @@ class RegisterView(APIView):
 # Login view
 
 class LoginView(APIView):
+    
     def post(self, request):
         email = request.data.get('email')
         password = request.data.get('password')
+
+        try:
+            User.objects.get(email=email)
+        except User.DoesNotExist:
+
+            return Response(
+                {"error": "This email is not registered with ProLeague."}, 
+                status=status.HTTP_404_NOT_FOUND
+            )
         
         user = authenticate(request, email=email, password=password)
 
         if user is not None:
-            # 1. Generate JWT
+
             refresh = RefreshToken.for_user(user)
             
-            # 2. Prepare only the essential data
             is_admin = (user.role == 'admin' or user.is_superuser)
             
             response = Response({
                 "message": "Login successful",
-                "is_admin": is_admin  # React will use this to redirect
+                "is_admin": is_admin  
             }, status=status.HTTP_200_OK)
 
-            # 3. Set HTTP-Only Cookies
             response.set_cookie(
                 key='access_token',
                 value=str(refresh.access_token),
                 httponly=True,
                 secure=False,
                 samesite='Lax',
-                max_age=3600, # 1 hour
+                max_age=3600, 
                 path='/',
             )
             response.set_cookie(
@@ -86,19 +93,21 @@ class LoginView(APIView):
                 secure=False,
                 samesite='Lax',
                 max_age=604800,
-                path='/', # 7 days
+                path='/', 
             )
             return response
         
-        return Response({"error": "Invalid credentials"}, status=status.HTTP_401_UNAUTHORIZED)  
+        return Response({"error": "Incorrect password. Please check and try again."}, status=status.HTTP_401_UNAUTHORIZED)  
 
 # Refresh Token
 
 class RefreshTokenView(APIView):
+
     def post(self, request):
+
         refresh_token = request.COOKIES.get('refresh_token')
         if not refresh_token:
-            return Response({"error": "No refresh token"}, status=401)
+            return Response({"error": "Incorrect password. Please check and try again."}, status=401)
 
         try:
             refresh = RefreshToken(refresh_token)
@@ -117,7 +126,9 @@ class RefreshTokenView(APIView):
         
 
 # verifyopt registration
+
 class VerifyOTPView(APIView):
+
     def post(self, request):
         email = request.data.get('email')
         otp_received = request.data.get('otp')
@@ -126,8 +137,9 @@ class VerifyOTPView(APIView):
             user = User.objects.get(email=email)
             
             if user.otp == otp_received:
-                user.is_active = True  # <--- THIS ALLOWS LOGIN NOW
-                user.otp = None        # Clear OTP for security
+                user.is_verified=True
+                user.is_active = True  
+                user.otp = None        
                 user.save()
                 return Response({"message": "Verification successful! You can now login."}, status=200)
             
@@ -154,29 +166,42 @@ class UserProfileView(APIView):
     permission_classes = [IsAuthenticated]
 
     def get(self, request):
-
         user = request.user
+
+        image_url = request.build_absolute_uri(user.profile_image.url) if user.profile_image else None
+        
         return Response({
             "username": user.username,
             "email": user.email,
             "role": user.role,
-            "points": user.points, 
+            "points": getattr(user, 'points', 0),
+            "profile_image": image_url,
         })
 
     def put(self, request):
         user = request.user
-        
-        user.username = request.data.get('username', user.username)
-        user.email = request.data.get('email', user.email)
-        
-        
+        data = request.data
+
+        # 1. Update basic info
+        user.username = data.get('username', user.username)
+        user.email = data.get('email', user.email)
+
+        if 'profile_image' in request.FILES:
+            user.profile_image = request.FILES['profile_image']
+
+        new_password = data.get('password')
+        if new_password and new_password.strip() != "":
+            user.set_password(new_password)
+
         user.save()
-        
+
+        image_url = request.build_absolute_uri(user.profile_image.url) if user.profile_image else None
+
         return Response({
-            "message": "Profile updated!",
+            "message": "Profile updated successfully!",
             "username": user.username,
             "email": user.email,
-            "points": user.points 
+            "profile_image": image_url,
         })
     
 # Forgot password
@@ -187,7 +212,7 @@ class ForgotPasswordView(APIView):
         try:
             user = User.objects.get(email=email)
             otp = random.randint(1000, 9999)
-            user.otp = otp  # Save OTP to user model
+            user.otp = otp 
             user.save()
 
             send_mail(
@@ -209,7 +234,7 @@ class ResetPasswordConfirmView(APIView):
         try:
             user = User.objects.get(email=email, otp=otp)
             user.set_password(new_password)
-            user.otp = None  # Clear OTP after use
+            user.otp = None  
             user.save()
             return Response({"message": "Password reset successful!"}, status=200)
         except User.DoesNotExist:

@@ -31,6 +31,7 @@ ALLOWED_HOSTS = []
 # Application definition
 
 INSTALLED_APPS = [
+    'daphne',
     'django.contrib.admin',
     'django.contrib.auth',
     'django.contrib.contenttypes',
@@ -42,8 +43,20 @@ INSTALLED_APPS = [
     'accounts',
     'teams',
     'players',
-    'matches'
+    'matches',
+    'channels',
+    'adm_dashboard',
+    'match_management'
 ]
+
+ASGI_APPLICATION = 'proleague_backend.asgi.application'
+
+# This allows different "channels" to talk to each other (broadcasting)
+CHANNEL_LAYERS = {
+    "default": {
+        "BACKEND": "channels.layers.InMemoryChannelLayer",
+    },
+}
 
 AUTH_USER_MODEL = 'accounts.User'
 
@@ -83,7 +96,7 @@ REST_FRAMEWORK = {
 
 from datetime import timedelta
 SIMPLE_JWT = {
-    'ACCESS_TOKEN_LIFETIME': timedelta(minutes=1), # Long life for development
+    'ACCESS_TOKEN_LIFETIME': timedelta(hours=7), # Long life for development
     'REFRESH_TOKEN_LIFETIME': timedelta(days=7),
     'ROTATE_REFRESH_TOKENS': False,
 }
@@ -108,6 +121,10 @@ TEMPLATES = [
     },
 ]
 
+import os
+
+MEDIA_URL = '/media/'
+MEDIA_ROOT = os.path.join(BASE_DIR, 'media')
 WSGI_APPLICATION = 'proleague_backend.wsgi.application'
 
 

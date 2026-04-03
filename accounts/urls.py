@@ -11,5 +11,4 @@ urlpatterns=[
   path('forgot-password/',ForgotPasswordView.as_view()),
   path('reset-password-confirm/',ResetPasswordConfirmView.as_view()),
 
-
 ]

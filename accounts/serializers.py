@@ -17,3 +17,8 @@ class RegisterSerializer(serializers.ModelSerializer):
             role='user' 
         )
         return user
+
+class Profileserializer(serializers.ModelSerializer):
+    class Meta:
+        model = User
+        fiealds = '__all__'    

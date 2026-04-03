@@ -6,10 +6,15 @@ class User(AbstractUser):
         ('admin', 'Admin'),
         ('user', 'User'),
     )
+
+    profile_image = models.ImageField(upload_to='profile_pics/', null=True, blank=True)
     role = models.CharField(max_length=10, choices=ROLE_CHOICES, default='user')
     email = models.EmailField(unique=True)
 
     otp = models.CharField(max_length=6, null=True, blank=True)
+    is_verified = models.BooleanField(default=False)
+
+    is_active = models.BooleanField(default=False)
 
     points = models.IntegerField(default=0)
 

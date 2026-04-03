@@ -16,6 +16,8 @@ Including another URLconf
 """
 from django.contrib import admin
 from django.urls import path,include
+from django.conf import settings
+from django.conf.urls.static import static
 
 urlpatterns = [
     path('admin/', admin.site.urls),
@@ -23,6 +25,8 @@ urlpatterns = [
     path('api/',include('teams.urls')),
     path('api/',include('players.urls')),
     path('api/',include('matches.urls')),
+    path('api/',include('adm_dashboard.urls')),
+    path('api/',include('match_management.urls'))
 
 
-]
+] + static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)

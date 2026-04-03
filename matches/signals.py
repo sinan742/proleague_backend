@@ -4,14 +4,12 @@ from .models import Match,MatchPerformance
 
 @receiver(post_save, sender=Match)
 def update_career_stats_on_completion(sender, instance, **kwargs):
-    # Only update stats if the match is marked as completed
+
     if instance.is_completed:
-        # Get all performance records for this match
         match_stats = MatchPerformance.objects.filter(match=instance)
         
         for record in match_stats:
             player = record.player
-            # Update the career totals in the Player model
             player.goals += record.goals
             player.assists += record.assists
             player.saves += record.saves
