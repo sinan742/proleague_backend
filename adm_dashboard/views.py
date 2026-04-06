@@ -5,6 +5,7 @@ from accounts.models import User
 from rest_framework.views import APIView
 from rest_framework.response import Response
 from rest_framework.permissions import IsAdminUser
+from matches.models import Match
 
 
 
@@ -28,7 +29,7 @@ class AdminDashboardView(APIView):
 from rest_framework.views import APIView
 from rest_framework.response import Response
 from rest_framework import status, permissions
-from .serializers import TeamSerializer, PlayerSerializer
+from .serializers import TeamSerializer, PlayerSerializer,MatchSheduleSerializers
 
 class AdminTeamManagementView(APIView):
     permission_classes = [permissions.IsAdminUser]
@@ -105,3 +106,40 @@ class AdminPlayerDetailView(APIView):
     def delete(self, request, pk):
         Player.objects.get(pk=pk).delete()
         return Response(status=status.HTTP_204_NO_CONTENT)
+
+
+from django.shortcuts import get_object_or_404
+
+class AdminMatchSheduleView(APIView):
+    
+    def get(self, request):
+        # Ordering by date so the schedule makes sense
+        matches = Match.objects.all().order_by('-match_date')
+        serializer = MatchSheduleSerializers(matches, many=True)
+        return Response(serializer.data)
+    
+    def post(self, request):
+        serializer = MatchSheduleSerializers(data=request.data)
+        if serializer.is_valid():
+            serializer.save()
+            return Response(serializer.data, status=status.HTTP_201_CREATED)
+        
+        # Log this in your terminal to see exactly what failed
+        print("POST Errors:", serializer.errors) 
+        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+    
+    def put(self, request, pk):
+        match_instance = get_object_or_404(Match, pk=pk)
+        serializer = MatchSheduleSerializers(match_instance, data=request.data, partial=True)
+        if serializer.is_valid():
+            serializer.save()
+            return Response(serializer.data)
+        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+    
+    def delete(self, request, pk):
+        match_instance = get_object_or_404(Match, pk=pk)
+        match_instance.delete()
+        return Response(status=status.HTTP_204_NO_CONTENT)
+        
+
+        

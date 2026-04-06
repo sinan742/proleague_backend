@@ -5,7 +5,7 @@ from .models import Match,MatchPerformance
 @receiver(post_save, sender=Match)
 def update_career_stats_on_completion(sender, instance, **kwargs):
 
-    if instance.is_completed:
+    if instance.status =='finished':
         match_stats = MatchPerformance.objects.filter(match=instance)
         
         for record in match_stats:

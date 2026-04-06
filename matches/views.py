@@ -76,8 +76,8 @@ class LeagueTableAPIView(APIView):
 
         for team in teams:
 
-            home_m = Match.objects.filter(home_team=team, is_completed=True)
-            away_m = Match.objects.filter(away_team=team, is_completed=True)
+            home_m = Match.objects.filter(home_team=team, status='finished')
+            away_m = Match.objects.filter(away_team=team, status='finished')
 
             played = home_m.count() + away_m.count()
             
