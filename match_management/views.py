@@ -2,7 +2,7 @@ from rest_framework.views import APIView
 from rest_framework.response import Response
 from rest_framework import status, permissions
 from django.shortcuts import get_object_or_404
-from matches.models import Match,MatchEvent,MatchStatistics
+from matches.models import Match,MatchEvent,MatchStatistics,MatchPerformance
 from .serializers import MatchSerializer,MatchEventSerializer,MatchStatisticsSerializer
 
 class AdminMatchListCreateView(APIView):
@@ -76,11 +76,12 @@ class AdminMatchEventCreateView(APIView):
         # Inject match_id into the data before validating
         data = request.data.copy()
         data['match'] = match_id
+
         
         serializer = MatchEventSerializer(data=data)
         if serializer.is_valid():
-            # This save() call triggers the WebSocket broadcast in your model
             serializer.save()
+                
             return Response(serializer.data, status=status.HTTP_201_CREATED)
         return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)    
 
@@ -164,26 +165,28 @@ class MatchPerformanceUpdateView(APIView):
             player = performance.player
             data = request.data
 
-            if 'goals' in data:
-                player.goals += 1
+            # if 'goals' in data:
+            #     player.goals += 1
             
-            if 'assists' in data:
-                player.assists += 1
+            # if 'assists' in data:
+            #     player.assists += 1
             
-            if 'saves' in data:
-                player.saves += 1
+            # if 'saves' in data:
+            #     player.saves += 1
 
-            if 'yellow_cards' in data:
-                player.yellow_cards += 1
+            # if 'yellow_cards' in data:
+            #     player.yellow_cards += 1
 
-            if 'red_cards' in data:
-                player.red_cards += 1
+            # if 'red_cards' in data:
+            #     player.red_cards += 1
 
             # Minutes usually needs to be handled as a direct update 
             # or a difference, but here we add the increment sent from React
             if 'minutes_played' in data:
                 # If you send { "minutes_played": 1 } from React to increment
                 player.played_minutes += int(data['minutes_played'])
+                player.matches_played += 1
+                
 
             # Save player once after all checks
             player.save()

@@ -26,7 +26,9 @@ urlpatterns = [
     path('api/',include('players.urls')),
     path('api/',include('matches.urls')),
     path('api/',include('adm_dashboard.urls')),
-    path('api/',include('match_management.urls'))
+    path('api/',include('match_management.urls')),
+    path('api/',include('totw.urls')),
+
 
 
 ] + static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)

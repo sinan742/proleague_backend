@@ -48,6 +48,7 @@ class MatchEvent(models.Model):
             else:
                 self.match.away_score += 1
             self.match.save()
+            
         
         super().save(*args, **kwargs)
 

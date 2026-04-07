@@ -46,7 +46,8 @@ INSTALLED_APPS = [
     'matches',
     'channels',
     'adm_dashboard',
-    'match_management'
+    'match_management',
+    'totw',
 ]
 
 ASGI_APPLICATION = 'proleague_backend.asgi.application'
