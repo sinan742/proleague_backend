@@ -28,6 +28,8 @@ urlpatterns = [
     path('api/',include('adm_dashboard.urls')),
     path('api/',include('match_management.urls')),
     path('api/',include('totw.urls')),
+    path('api/',include('predictions.urls')),
+
 
 
 

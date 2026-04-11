@@ -8,5 +8,5 @@ class TeamSerializers(serializers.ModelSerializer):
         model = Team
         fields = [
             'id', 'name', 'logo', 'coach_name', 
-            'stadium', 'about', 'players'
+            'stadium', 'about', 'players','color_1','color_2','color_3'
         ]

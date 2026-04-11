@@ -48,6 +48,7 @@ INSTALLED_APPS = [
     'adm_dashboard',
     'match_management',
     'totw',
+    'predictions'
 ]
 
 ASGI_APPLICATION = 'proleague_backend.asgi.application'

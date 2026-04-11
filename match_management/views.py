@@ -2,8 +2,8 @@ from rest_framework.views import APIView
 from rest_framework.response import Response
 from rest_framework import status, permissions
 from django.shortcuts import get_object_or_404
-from matches.models import Match,MatchEvent,MatchStatistics,MatchPerformance
-from .serializers import MatchSerializer,MatchEventSerializer,MatchStatisticsSerializer
+from matches.models import Match,MatchEvent,MatchStatistics,MatchPerformance,Player
+from .serializers import MatchSerializer,MatchEventSerializer,MatchStatisticsSerializer,MatchPerformanceSerializer
 
 class AdminMatchListCreateView(APIView):
     """
@@ -117,12 +117,6 @@ class AdminMatchStatisticsUpdateView(APIView):
         return Response(serializer.errors, status=400)
 
 
-from rest_framework.views import APIView
-from rest_framework.response import Response
-from rest_framework import status
-from django.shortcuts import get_object_or_404
-from matches.models import Match, MatchPerformance, Player
-from .serializers import MatchPerformanceSerializer
 
 class MatchPerformanceListView(APIView):
     """

@@ -86,11 +86,12 @@ class MatchPerformanceSerializer(serializers.ModelSerializer):
     player_name = serializers.ReadOnlyField(source='player.name')
     player_number = serializers.ReadOnlyField(source='player.number')
     player_position = serializers.ReadOnlyField(source='player.position')
+    player_photo = serializers.ReadOnlyField(source='player.photo', read_only=True)
 
     class Meta:
         model = MatchPerformance
         fields = [
             'id', 'match', 'player', 'player_name', 'player_number', 
             'player_position', 'goals', 'assists', 'saves', 
-            'yellow_cards', 'red_cards', 'minutes_played'
+            'yellow_cards', 'red_cards', 'minutes_played','player_photo'
         ]    
