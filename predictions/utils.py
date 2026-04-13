@@ -1,36 +1,33 @@
 # predictions/utils.py
-from matches.models import MatchPerformance # Import your performance model
-from .models import Prediction
 from django.db import transaction
+from .models import Prediction
+from matches.models import MatchPerformance 
 
 def distribute_rewards(match):
     predictions = Prediction.objects.filter(match=match, is_processed=False)
-    
-    # Direct Query Approach (Safest way to avoid the AttributeError)
-    actual_scorers = MatchPerformance.objects.filter(
-        match=match, 
-        goals__gt=0
-    ).values_list('player_id', flat=True)
-
-    actual_scorers = list(actual_scorers)
+    actual_scorers = set(MatchPerformance.objects.filter(match=match, goals__gt=0).values_list('player_id', flat=True))
 
     for pred in predictions:
         earned_points = 0
         
-        # Exact Score Match
+        # Score Points
         if int(pred.home_score_guess) == int(match.home_score) and \
            int(pred.away_score_guess) == int(match.away_score):
             earned_points += 50
         
-        # Scorer Match
-        if pred.predicted_scorer and pred.predicted_scorer.id in actual_scorers:
-            earned_points += 20
+        # Scorer Points (10 per correct tick)
+        for scorer in pred.home_predicted_scorers.all():
+            if scorer.id in actual_scorers:
+                earned_points += 10
+                
+        for scorer in pred.away_predicted_scorers.all():
+            if scorer.id in actual_scorers:
+                earned_points += 10
 
         with transaction.atomic():
             user = pred.user
             user.points += earned_points
             user.save()
-            
             pred.points_awarded = earned_points
             pred.is_processed = True
             pred.save()
