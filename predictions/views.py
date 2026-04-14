@@ -82,3 +82,77 @@ class PredictionHistoryAPIView(APIView):
         
         serializer = PredictionHistorySerializer(history, many=True)
         return Response(serializer.data)
+
+
+from rest_framework.views import APIView
+from rest_framework.response import Response
+from rest_framework import status, permissions
+from django.utils import timezone
+from .models import VoucherPool
+
+class ClaimVoucherAPIView(APIView):
+    permission_classes = [permissions.IsAuthenticated]
+
+    def post(self, request):
+        user = request.user
+        reward_type = request.data.get('type')
+        
+        # Define costs centrally in the backend
+        costs = {
+            'DISCOUNT': 100,
+            'KIT': 500,
+            'TICKET': 1500
+        }
+        
+        required_points = costs.get(reward_type, 99999)
+
+        # 1. Check points
+        if user.points < required_points:
+            return Response({"error": f"You need {required_points} points for this reward."}, 
+                            status=status.HTTP_400_BAD_REQUEST)
+
+        # 2. Find available voucher
+        voucher = VoucherPool.objects.filter(
+            reward_type=reward_type, 
+            is_claimed=False
+        ).first()
+
+        if not voucher:
+            return Response({"error": "This reward is currently out of stock!"}, 
+                            status=status.HTTP_404_NOT_FOUND)
+
+        # 3. Process Transaction
+        user.points -= required_points
+        user.save()
+
+        voucher.is_claimed = True
+        voucher.winner = user
+        voucher.claimed_at = timezone.now()
+        voucher.save()
+
+        return Response({
+            "code": voucher.code,
+            "type": voucher.get_reward_type_display(),
+            "new_balance": user.points
+        })
+
+class MyVoucherHistoryAPIView(APIView):
+    permission_classes = [permissions.IsAuthenticated]
+
+    def get(self, request):
+        # Fetch vouchers claimed by this user, newest first
+        vouchers = VoucherPool.objects.filter(
+            winner=request.user, 
+            is_claimed=True
+        ).order_by('-claimed_at')
+        
+        # Simple data return
+        data = [{
+            "id": v.id,
+            "code": v.code,
+            "reward_type": v.get_reward_type_display(),
+            "date": v.claimed_at.strftime("%d %b %Y"),
+            "cost": v.points_cost
+        } for v in vouchers]
+        
+        return Response(data)    

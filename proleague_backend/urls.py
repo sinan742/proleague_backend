@@ -29,6 +29,8 @@ urlpatterns = [
     path('api/',include('match_management.urls')),
     path('api/',include('totw.urls')),
     path('api/',include('predictions.urls')),
+    path('api/',include('booking.urls')),
+
 
 
 

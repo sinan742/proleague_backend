@@ -26,3 +26,29 @@ class Prediction(models.Model):
 
     def __str__(self):
         return f"{self.user.email} - {self.match}"
+
+from django.db import models
+from django.conf import settings
+
+class VoucherPool(models.Model):
+    REWARD_CHOICES = [
+        ('KIT', 'Football Kit'),
+        ('TICKET', 'Free Match Ticket'),
+        ('DISCOUNT', 'Store Discount'),
+    ]
+    
+    code = models.CharField(max_length=50, unique=True)
+    reward_type = models.CharField(max_length=20, choices=REWARD_CHOICES)
+    points_cost = models.IntegerField(default=500)
+    is_claimed = models.BooleanField(default=False)
+    winner = models.ForeignKey(
+        settings.AUTH_USER_MODEL, 
+        on_delete=models.SET_NULL, 
+        null=True, 
+        blank=True,
+        related_name="my_vouchers"
+    )
+    claimed_at = models.DateTimeField(null=True, blank=True)
+
+    def __str__(self):
+        return f"{self.reward_type} - {self.code}"    
